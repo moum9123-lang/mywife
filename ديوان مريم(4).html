@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ديوان مريم</title>
+<meta name="claude:search" content="A romantic Arabic love-letter website. Open letters by mood, play small games, draw, and reveal a final surprise. Calm matte colors.">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#e6e1da;--card:#f3efe9;--ink:#33384a;--rose:#a8686f;--sage:#71877a;--sand:#c2a57e;color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#252938;--card:#30354a;--ink:#e9e3da;--rose:#cf939a;--sage:#9db3a4;--sand:#cdb38d;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#252938;--card:#30354a;--ink:#e9e3da;--rose:#cf939a;--sage:#9db3a4;--sand:#cdb38d;color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.9 Tajawal,Tahoma,sans-serif;text-align:center;overflow-x:hidden}
+h1,h2{font-family:'Aref Ruqaa',serif;line-height:1.5;margin:0 0 12px}
+h1{font-size:clamp(3.2rem,16vw,7rem);color:var(--rose)}
+h2{font-size:2.1rem}
+section{max-width:680px;margin:auto;padding:48px 18px;border-bottom:1px solid var(--sand)}
+header{min-height:85vh;display:flex;flex-direction:column;justify-content:center}
+button{font:inherit;border:0;border-radius:30px;padding:8px 20px;margin:5px;background:var(--rose);color:var(--card);cursor:pointer}
+button:focus-visible{outline:3px solid var(--sand)}
+.paper{background:var(--card);border-radius:4px 40px;padding:22px;margin-top:18px;min-height:150px;white-space:pre-line;border-right:5px solid var(--rose)}
+#moods button{background:var(--sage)}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:ltr}
+#grid button{margin:0;padding:0;aspect-ratio:1;border-radius:14px;font-size:2rem;background:var(--sage)}
+#grid button.on{background:var(--card)}
+#arena{position:relative;height:320px;background:var(--card);border-radius:20px;overflow:hidden;touch-action:manipulation}
+#arena button{position:absolute;background:none;font-size:2.2rem;padding:0}
+canvas{width:100%;background:var(--card);border-radius:20px;touch-action:none}
+.fall{position:fixed;top:-40px;pointer-events:none;animation:f 6s linear forwards;color:var(--rose)}
+@keyframes f{to{transform:translateY(110vh) rotate(300deg)}}
+@media(prefers-reduced-motion:reduce){.fall{display:none}}
+</style>
+</head>
+<body>
+<header class="">
+<section style="border:0">
+<h1>مريم قريعة</h1>
+<p>قِفي قليلاً يا مريم، فهذا ديوانٌ كُتب لكِ وحدك.<br>شاعرُه عاشقٌ قديم، تعلّم البرمجة ليقول: أحبّك.</p>
+<pre dir="ltr" style="color:var(--sage)">while (alive) { love("Mariem"); }</pre>
+<button id="start">افتحي الديوان ♥</button>
+</section>
+</header>
+
+<section>
+<h2>رسائل لكلّ حالاتك</h2>
+<p>كيف قلبك الآن؟</p>
+<div id="moods"></div>
+<div class="paper" id="letter" aria-live="polite">اختاري حالتك، ورسالتك تنتظرك.</div>
+</section>
+
+<section>
+<h2>لماذا أحبّك؟</h2>
+<button id="why">هاتِ سبباً</button>
+<div class="paper" id="reason">الأسباب كثيرة، اضغطي.</div>
+</section>
+
+<section>
+<h2>اجمعي قلوبي</h2>
+<p id="score">المسي 15 قلباً</p>
+<div id="arena"><button id="h" style="left:45%;top:40%">❤️</button></div>
+</section>
+
+<section>
+<h2>لعبة الذاكرة</h2>
+<p id="mem">اعثري على الأزواج</p>
+<div id="grid"></div>
+</section>
+
+<section>
+<h2>ارسمي لي</h2>
+<p>ارسمي بإصبعك، أو دعيني أرسم لكِ.</p>
+<canvas id="c" width="600" height="500" aria-label="لوحة رسم"></canvas>
+<button id="draw">ارسم لي قلباً</button><button id="clr">امسح</button>
+</section>
+
+<section>
+<h2>سماء مريم</h2>
+<p id="skyt">المسي السماء وأشعلي 12 نجمة</p>
+<svg id="sky" viewBox="0 0 300 260" style="width:100%;background:#252938;border-radius:150px 150px 20px 20px;cursor:pointer" role="button" tabindex="0" aria-label="أشعلي نجمة"></svg>
+</section>
+
+<section>
+<h2>بستان الحبّ</h2>
+<p>كلّ لمسة تُنبت وردةً وكلمة</p>
+<div id="garden" role="button" tabindex="0" aria-label="ازرعي وردة" style="position:relative;height:260px;background:var(--card);border-radius:20px;overflow:hidden;border-bottom:14px solid var(--sage);cursor:pointer"></div>
+<p id="gw"></p>
+</section>
+
+<section>
+<h2>دولاب المفاجآت</h2>
+<div style="font-size:1.6rem">▼</div>
+<div id="wheel" style="width:220px;height:220px;margin:auto;border-radius:50%;transition:transform 3s cubic-bezier(.15,.8,.2,1);background:conic-gradient(var(--rose) 0 60deg,var(--sage) 0 120deg,var(--sand) 0 180deg,var(--rose) 0 240deg,var(--sage) 0 300deg,var(--sand) 0);display:flex;align-items:center;justify-content:center;font-size:4rem">🎁</div>
+<button id="spin">دوّري</button>
+<div class="paper" id="prize" style="min-height:0">هديّتك تستنّى.</div>
+</section>
+
+<section>
+<h2>سرّ مخبّي</h2>
+<p>امسحي بإصبعك لتكشفيه</p>
+<div style="position:relative;height:170px">
+<div class="paper" style="position:absolute;inset:0;margin:0">لو خيّروني بين ألف مدينة،
+لاخترتُ المكان الذي تضحكين فيه.</div>
+<canvas id="scratch" width="600" height="170" style="position:absolute;inset:0;height:100%;background:none" aria-label="امسحي لكشف السرّ"></canvas>
+</div>
+</section>
+
+<section>
+<h2>صندوق الموسيقى</h2>
+<p>اعزفي، أو اسمعي لحنك</p>
+<div id="keys" style="display:flex;gap:6px;direction:ltr"></div>
+<button id="song">لحن مريم</button>
+</section>
+
+<section>
+<h2>Terminal القلب</h2>
+<div id="term" dir="ltr" style="background:#252938;color:#b9cdbd;border-radius:14px;padding:16px;text-align:left;font:15px/1.8 monospace;white-space:pre-wrap;min-height:190px">$ _</div>
+<button id="run">شغّلي الكود</button>
+</section>
+
+<section>
+<h2>فانوس الأمنيات</h2>
+<p>اكتبي أمنية، وأطلقيها في الليل</p>
+<div id="night" style="position:relative;height:300px;background:#252938;border-radius:20px;overflow:hidden"></div>
+<input id="wish" maxlength="40" aria-label="أمنيتك" placeholder="أمنيتي..." style="font:inherit;max-width:100%;margin-top:10px;padding:6px 14px;border-radius:30px;border:1px solid var(--sand);background:var(--card);color:var(--ink)">
+<button id="fly">أطلقي الفانوس</button>
+</section>
+
+<section>
+<h2>اسمعي قلبي</h2>
+<p>اضغطي على القلب ولا تتركيه</p>
+<button id="beat" style="background:none;font-size:6rem;color:var(--rose);touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .15s">♥</button>
+<p id="bt" aria-live="polite">...</p>
+</section>
+
+<section>
+<h2>مرآة السحر</h2>
+<p>ارسمي خطّاً واحداً، يصير زهرة</p>
+<canvas id="kal" width="600" height="600" style="border-radius:50%;background:#252938" aria-label="لوحة المرآة"></canvas>
+<button id="kclr">زهرة جديدة</button>
+</section>
+
+<section>
+<h2>رتّبي بيت الشعر</h2>
+<p>المسي الكلمات بالترتيب</p>
+<div class="paper" id="verse" style="min-height:80px"></div>
+<div id="bits"></div>
+</section>
+
+<section>
+<h2>ميزان الحبّ</h2>
+<p>قدّاش نحبّك؟ جرّبي قيسيه</p>
+<div style="height:26px;background:var(--card);border-radius:30px"><div id="bar" style="height:100%;width:0;border-radius:30px;background:var(--rose);transition:width .4s"></div></div>
+<p id="pc" aria-live="polite">0%</p>
+<button id="meas">قيسي</button>
+</section>
+
+<section>
+<h2>كوبونات مريم</h2>
+<p>اختاري واحداً وابعثيلي تصويرته</p>
+<div id="coup"></div>
+</section>
+
+<section>
+<h2>مجرّة مريم</h2>
+<p>المسي كوكباً</p>
+<div id="solar" dir="ltr" style="position:relative;width:300px;height:300px;margin:auto;border-radius:50%;background:#252938;font-size:2rem"><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#cf939a;font-size:3rem">♥</span></div>
+<div class="paper" id="planet" style="min-height:0">كلّ الكواكب تدور حول قلب.</div>
+</section>
+
+<section>
+<h2>علبة الشوكولاتة</h2>
+<p>كلّ حبّة فيها كلمة</p>
+<div id="box" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px;background:#5a3d35;border-radius:18px"></div>
+<div class="paper" id="choc" style="min-height:0">تفضّلي 🍫</div>
+</section>
+
+<section>
+<h2>أمنياتي لكِ</h2>
+<div class="paper" id="myw" style="min-height:0">عندي أمنيات كتيرة ليك.</div>
+<button id="wbtn">أمنية جديدة ✨</button>
+</section>
+
+<section>
+<h2>عدّاد حكايتنا</h2>
+<p>اختاري نهار اللي بدينا</p>
+<input type="date" id="since" aria-label="تاريخ البداية" style="font:inherit;padding:6px 14px;border-radius:30px;border:1px solid var(--sand);background:var(--card);color:var(--ink)">
+<div class="paper" id="days" style="min-height:0">كلّ يوم معاك يتعدّ.</div>
+</section>
+
+<section>
+<h2>تصاورنا</h2>
+<label>زيدي تصويرة <input type="file" id="pics" accept="image/*" multiple style="max-width:100%"></label>
+<div id="album" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"></div>
+</section>
+
+<section>
+<h2>مكتبة مريم</h2>
+<button id="story">حكاية منّي</button>
+<p><label>أو افتحي روايتك (ملف txt) <input type="file" id="book" accept=".txt,text/plain" style="max-width:100%"></label></p>
+<div class="paper" id="read" dir="auto" style="max-height:360px;overflow:auto">الكتاب يستنّى قارئته.</div>
+</section>
+
+<section>
+<h2>دكّان الحلو والهدايا</h2>
+<p>كلّ شيء بلاش، خاطرك مريم</p>
+<div id="shop"></div>
+<div class="paper" id="got" style="min-height:0">سلّتك فارغة.</div>
+</section>
+
+<section>
+<h2>نغمات النوم</h2>
+<p>اختاري نغمة، وأغمضي عينيك. تسكت وحدها بعد ساعة كاملة.</p>
+<div id="lull"></div>
+<button id="hush">سكوت</button>
+</section>
+
+<section>
+<h2>وقت ما نكونش موجود</h2>
+<p>تنفّسي مع الدائرة، واقري بالعقل</p>
+<div id="air" style="width:150px;height:150px;margin:30px auto;border-radius:50%;background:var(--sage);transform:scale(.6);transition:transform 4s ease-in-out"></div>
+<p id="airt" aria-live="polite"></p>
+<button id="calm">طمّني</button>
+<div class="paper" id="safe" style="min-height:0">أنا مش بجنبك توّا، أمّا حبّي موجود.</div>
+</section>
+
+<section>
+<h2>سؤال أخير</h2>
+<p>هل تحبّينني؟</p>
+<div style="min-height:150px"><button id="yes">نعم</button><button id="no" style="position:relative">لا</button></div>
+<div class="paper" id="end" hidden></div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id),R=n=>Math.random()*n;
+function rain(n){for(let i=0;i<n;i++){const s=document.createElement('span');s.className='fall';s.textContent=['♥','✿','✦'][i%3];s.style.cssText=`left:${R(100)}vw;font-size:${14+R(22)}px;animation-delay:${R(2)}s`;document.body.append(s);setTimeout(()=>s.remove(),8500)}}
+let ac;
+function note(f,t=0,d=.9){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.frequency.value=f;g.gain.setValueAtTime(.07,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}
+$('start').onclick=()=>{try{ac=ac||new AudioContext()}catch(e){}[392,440,523,659,587,523].forEach((f,i)=>note(f,i*.4));rain(40);$('moods').closest('section').scrollIntoView({behavior:'smooth'})};
+const L={
+'اشتقتُ إليك':'يا مريم، إن طال البُعد فاعلمي أنّ المسافة رقمٌ، وأنتِ في القلب بلا مسافة.\nتوحّشتك برشا، أكثر ملّي تتصوّري.',
+'حزينة':'دعي دمعك ينزل، لا بأس.\nلستِ مطالَبة بأن تكوني قوية دائماً. كلّميني، وأنا نسمعك للآخر.',
+'فرحانة':'اضحكي! فضحكتك قافيةٌ عجز عنها الشعراء.\nاحكيلي شنوّة فرّحك، خلّيني نفرح معاك.',
+'متغشّشة':'إن كنتُ المذنب فحقّك عليّ.\nخذي وقتك، وكي تهدي نحكيو. غضبك ما ينقّصش من حبّي.',
+'تاعبة':'ضعي أحمالك قليلاً.\nاشربي ماءً، وارتاحي. الدنيا تستنّى، وأنتِ الأهمّ.',
+'خايفة':'الخوف ضيفٌ ثقيل، لكنّه يرحل.\nخطوة خطوة، وأنا في صفّك.',
+'ما جانيش النوم':'أغمضي عينيك وتخيّلي ليلاً هادئاً، ونجمةً تحرسك.\nتصبحين على حبّ.',
+'شاكّة في روحي':'أنتِ لستِ خطأً يحتاج إلى تصحيح (no bugs).\nفيكِ عقلٌ وقلبٌ وجمال، وإن نسيتِ، ارجعي اقرئي هذا.',
+'صباح الخير':'أشرقت الشمس، ثمّ تذكّرتُ أنّك استيقظتِ، ففهمتُ من أين جاء النور.',
+'أحبّك':'قال القدماء: للحبّ أسماء، منها الهوى والشغف والهيام.\nوجرّبتُها كلّها فلم تكفِ، فسمّيتُه: مريم.'};
+for(const k in L){const b=document.createElement('button');b.textContent=k;b.onclick=()=>{$('letter').textContent=L[k];note(523);rain(8)};$('moods').append(b)}
+const W=['لأنّ حديثك يجعل الوقت يهرب.','لأنّ اسمك وحده يبتسم له وجهي.','لأنّك أنتِ، دون أيّ تعديل.','لأنّ ضحكتك أحلى صوت.','لأنّ قلبك طيّب.','لأنّي معك أكون على طبيعتي.','لأنّك الـ commit الذي لا أتراجع عنه.','لأنّك داري، و localhost قلبي.'];
+let w=0;$('why').onclick=()=>{$('reason').textContent=W[w++%W.length];note(440+w%5*60)};
+let n=0;$('h').onclick=e=>{const h=e.target;n++;note(600+n*20,0,.3);h.style.left=R(85)+'%';h.style.top=R(80)+'%';$('score').textContent=n<15?`${n} من 15`:'جمعتِها كلّها! لكنّ قلبي كان عندك من قبل ♥';if(n==15)rain(50)};
+let open=[],found=0,lock=false;
+['🌹','🌙','💌','⭐','🦋','🌸','☕','🎁'].flatMap(x=>[x,x]).map(x=>[R(1),x]).sort((a,b)=>a[0]-b[0]).forEach(([,x],i)=>{const b=document.createElement('button');b.setAttribute('aria-label','بطاقة '+(i+1));b.onclick=()=>{if(lock||b.textContent)return;b.textContent=x;b.className='on';open.push(b);if(open.length<2)return;const[p,q]=open;open=[];if(p.textContent==q.textContent){note(700);if(++found==8){$('mem').textContent='برافو! ذاكرتك قويّة، تفكّري ديما إلّي نحبّك.';rain(50)}}else{lock=true;setTimeout(()=>{for(const c of open.concat(p,q)){c.textContent='';c.className=''}lock=false},700)}};$('grid').append(b)});
+const c=$('c'),x=c.getContext('2d');let down=false,anim;
+const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*500/r.height]};
+const pen=()=>{x.strokeStyle=x.fillStyle=getComputedStyle(document.body).getPropertyValue('--rose');x.lineWidth=6;x.lineCap='round'};
+c.onpointerdown=e=>{down=true;pen();x.beginPath();x.moveTo(...pos(e))};
+c.onpointermove=e=>{if(down){x.lineTo(...pos(e));x.stroke()}};
+onpointerup=()=>down=false;
+const clear=()=>{cancelAnimationFrame(anim);x.clearRect(0,0,600,500)};
+$('clr').onclick=clear;
+$('draw').onclick=()=>{clear();pen();let t=0;const pt=t=>[300+13*16*Math.sin(t)**3,230-13*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))];(function step(){x.beginPath();x.moveTo(...pt(t));t+=.05;x.lineTo(...pt(t));x.stroke();if(t<6.3)anim=requestAnimationFrame(step);else{x.font="70px 'Aref Ruqaa',serif";x.textAlign='center';x.fillText('مريم',300,250)}})()};
+let m=0;const run=()=>{const b=$('no');b.style.left=R(160)-80+'px';b.style.top=R(90)+'px';b.textContent=['لا','متأكّدة؟','فكّري مليح','عاود شوف','ما تنجّمش!'][++m%5]};
+$('no').onpointerenter=run;$('no').onclick=run;
+$('yes').onclick=()=>{const e=$('end');e.hidden=false;rain(120);[523,659,784,1047].forEach((f,i)=>note(f,i*.25,1.5));
+const t='مريم،\nما عنديش قصر ولا قوافل كيما شعراء زمان،\nعندي قلب، وسطور كود سهرت عليها باش نشوفك تبتسمي.\nإذا دمعت عينك توّا، خلّيها دمعة فرح.\nنحبّك اليوم، وغدوة، وفي كلّ نسخة جاية.';
+let i=0;e.textContent='';clearInterval(e.t);e.t=setInterval(()=>{e.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(e.t)},45)};
+</script>
+<script>
+{
+const tone=()=>{try{ac=ac||new AudioContext()}catch(e){}};
+const svg=(tag,a)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in a)e.setAttribute(k,a[k]);$('sky').append(e);return e};
+for(let i=0;i<50;i++)svg('circle',{cx:R(300),cy:R(260),r:R(1),fill:'#e9e3da'});
+let s=0,prev;
+const star=()=>{if(s>=12)return;tone();const a=s*Math.PI/6,p=[150+6*16*Math.sin(a)**3,125-6*(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))];if(prev)svg('path',{d:`M${prev}L${p}`,stroke:'#cdb38d'});svg('circle',{cx:p[0],cy:p[1],r:4,fill:'#f3efe9'});prev=p;note(500+s*50);if(++s==12){svg('path',{d:`M${p}L150,95`,stroke:'#cdb38d'});svg('text',{x:150,y:135,'text-anchor':'middle',fill:'#cf939a','font-size':34,'font-family':'Aref Ruqaa'}).textContent='مريم';$('skyt').textContent='حتّى النجوم تعرف اسمك';rain(40)}};
+const words=['أنتِ ربيعي','ضحكتك دواي','قلبي دارك','يا قمري','نحبّك برشا','أنتِ الأمان','يا أحلى صدفة'];let g=0;
+const plant=e=>{tone();const b=$('garden'),r=b.getBoundingClientRect(),f=document.createElement('span');f.textContent=['🌷','🌹','🌸','🌻','🪻'][g%5];f.style.cssText=`position:absolute;bottom:0;font-size:${30+R(34)}px;left:${e&&e.clientX?Math.min(88,(e.clientX-r.left)/r.width*100):R(85)}%`;b.append(f);if(b.children.length>40)b.firstChild.remove();$('gw').textContent=words[g++%words.length];note(400+R(400),0,.5)};
+for(const [id,fn] of [['sky',star],['garden',plant]]){$(id).onclick=fn;$(id).onkeydown=e=>{if(e.key=='Enter')fn()}}
+const gifts=['قهوة أنا وإيّاك ☕','رسالة صوتيّة نقولّك فيها علاش نحبّك 🎙️','خرجة تختاري فيها البلاصة 🌅','وردة منّي 🌹','طلب واحد ما نرفضوش ✨','نهار كامل دلال 👑'];
+let deg=0,busy=false;$('spin').onclick=()=>{if(busy)return;busy=true;tone();const k=Math.floor(R(6));deg+=1800+(360-(deg%360))-(k*60+30);$('wheel').style.transform=`rotate(${deg}deg)`;$('prize').textContent='...';setTimeout(()=>{$('prize').textContent=gifts[k];busy=false;rain(30);note(880)},3100)};
+const sc=$('scratch'),q=sc.getContext('2d');q.fillStyle='#71877a';q.fillRect(0,0,600,170);q.fillStyle='#f3efe9';q.font='36px Tahoma';q.textAlign='center';q.fillText('♥ امسحي هنا ♥',300,95);q.globalCompositeOperation='destination-out';
+const rub=e=>{const r=sc.getBoundingClientRect();q.beginPath();q.arc((e.clientX-r.left)*600/r.width,(e.clientY-r.top)*170/r.height,32,0,7);q.fill()};
+sc.onpointerdown=rub;sc.onpointermove=e=>{if(e.buttons)rub(e)};
+const F=[392,440,494,523,587,659,784];
+const keys=F.map((f,i)=>{const b=document.createElement('button');b.textContent='♪';b.style.cssText=`flex:1;margin:0;padding:0;height:${150-i*12}px;border-radius:10px;background:var(--${['rose','sage','sand'][i%3]})`;b.onclick=()=>{tone();note(f)};$('keys').append(b);return b});
+$('song').onclick=()=>{tone();[0,2,3,5,4,3,2,3,5,6,5,3,2,0].forEach((k,i)=>{note(F[k],i*.35);setTimeout(()=>{keys[k].style.opacity=.4;setTimeout(()=>keys[k].style.opacity=1,200)},i*350)})};
+let timer;$('run').onclick=()=>{clearInterval(timer);const t='$ npm install love@mariem\n✔ 1 heart added, 0 doubts\n$ git commit -m "I love you"\n✔ forever changes saved\n$ ping mariem\n> missing you... 100%\n$ sudo leave\n✖ Permission denied ♥';let i=0;timer=setInterval(()=>{$('term').textContent=t.slice(0,++i);if(i>=t.length)clearInterval(timer)},30)};
+addEventListener('pointerdown',e=>{if(e.target.closest('canvas,#arena'))return;for(let i=0;i<5;i++){const h=document.createElement('span');h.textContent='♥';h.style.cssText=`position:fixed;left:${e.clientX}px;top:${e.clientY}px;color:var(--rose);pointer-events:none`;document.body.append(h);h.animate([{opacity:1},{transform:`translate(${R(80)-40}px,${-R(80)}px) scale(2)`,opacity:0}],900).onfinish=()=>h.remove()}});
+}
+</script>
+<script>
+{
+const tone=()=>{try{ac=ac||new AudioContext()}catch(e){}};
+$('fly').onclick=()=>{tone();const d=document.createElement('div');d.textContent=$('wish').value.trim()||'♥';d.style.cssText=`position:absolute;bottom:0;left:${5+R(60)}%;max-width:35%;padding:14px 10px;border-radius:40% 40% 12px 12px;background:#cdb38d;color:#252938;font-size:14px;box-shadow:0 0 30px #cdb38d`;$('night').append(d);$('wish').value='';note(660,0,2);d.animate([{transform:'translateY(100%)'},{transform:'translate(20px,-420px)',opacity:.3}],7000).onfinish=()=>d.remove()};
+const h=$('beat'),say=['دقّة... هذي خاطر ضحكتك','دقّة... هذي خاطر عينيك','دقّة... هذي خاطر قلبك الطيّب','والباقي الكلّ... خاطرك إنتِ برك'];let t,n=0;
+const pulse=()=>{note(70,0,.25);note(60,.22,.25);h.style.transform='scale(1.3)';setTimeout(()=>h.style.transform='',180);$('bt').textContent=say[Math.min(n++,3)];if(n==4)rain(60)};
+const stop=()=>clearInterval(t);
+const go=()=>{tone();stop();n=0;pulse();t=setInterval(pulse,1100)};
+h.onpointerdown=go;h.onpointerup=h.onpointerleave=h.onpointercancel=stop;h.oncontextmenu=e=>e.preventDefault();
+h.onkeydown=e=>{if(e.key=='Enter'&&!e.repeat)go()};h.onkeyup=h.onblur=stop;
+}
+</script>
+<script>
+{
+const k=$('kal'),g=k.getContext('2d');let last,hue=0;
+const at=e=>{const r=k.getBoundingClientRect();return[(e.clientX-r.left)*600/r.width-300,(e.clientY-r.top)*600/r.height-300]};
+k.onpointerdown=e=>{last=at(e);k.setPointerCapture(e.pointerId)};
+k.onpointerup=k.onpointercancel=()=>last=null;
+k.onpointermove=e=>{if(!last)return;const p=at(e);g.strokeStyle=['#cf939a','#9db3a4','#cdb38d','#f3efe9'][Math.floor(hue++/25)%4];g.lineWidth=3;g.lineCap='round';for(let i=0;i<8;i++)for(const m of[1,-1]){g.save();g.translate(300,300);g.rotate(i*Math.PI/4);g.scale(1,m);g.beginPath();g.moveTo(...last);g.lineTo(...p);g.stroke();g.restore()}last=p};
+$('kclr').onclick=()=>g.clearRect(0,0,600,600);
+const v=['مريمُ','يا','أنتِ','القصيدةُ','وأنا','قارئُها'];const order=[1,0,2,3,4,5];let step=0;
+[3,5,1,4,0,2].forEach(i=>{const b=document.createElement('button');b.textContent=v[i];b.onclick=()=>{if(i!==order[step]){b.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],250);return}step++;$('verse').textContent+=v[i]+' ';b.hidden=true;note(440+step*70);if(step==6){rain(60);$('verse').textContent+='\nوكلّما ختمتُها، أعدتُها.'}};$('bits').append(b)});
+}
+</script>
+<script>
+{
+let n=0;const steps=[[40,'40%... مازلنا في البداية'],[100,'100%... استنّى، مازال'],[100,'1000%... الميزان بدا يسخن'],[100,'∞ Error: love overflow ♥']];
+$('meas').onclick=()=>{const[w,t]=steps[n];$('bar').style.width=w+'%';$('pc').textContent=t;note(400+n*150);if(n==3)rain(80);n=(n+1)%4};
+['حضن طويل 🤗','نسمعك ساعة بلا ما نقاطع 👂','الحقّ معاك اليوم 👑','حلوة على حسابي 🍫'].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.style.cssText='display:block;width:100%;margin:10px 0;border-radius:8px;border:2px dashed var(--card);background:var(--sage)';b.onclick=()=>{b.textContent=c+' ✔ محجوز لمريم';b.style.background='var(--rose)';note(784);rain(15)};$('coup').append(b)});
+}
+</script>
+<script>
+{
+[['🌕',55,9,'القمر: يغار منك كلّ ليلة.'],['🪐',90,15,'زحل: عنده خواتم، وأنا نحبّ نهديك واحداً.'],['⭐',125,22,'ضوء الشمس يصلنا في حوالي 8 دقائق، وضحكتك تصلني فوراً.']].forEach(([i,r,d,t])=>{const o=document.createElement('div');o.style.cssText=`position:absolute;left:${150-r}px;top:${150-r}px;width:${2*r}px;height:${2*r}px;border:1px dashed #cdb38d;border-radius:50%;pointer-events:none`;const b=document.createElement('button');b.textContent=i;b.style.cssText=`position:absolute;left:${r-22}px;top:-22px;width:44px;height:44px;margin:0;padding:0;background:none;pointer-events:auto`;b.onclick=()=>{$('planet').textContent=t;note(600+r*3);rain(10)};o.append(b);$('solar').append(o);o.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:d*1000,iterations:Infinity})});
+['حلوتي','أنتِ أحلى منها','بوسة على الجبين','مرّة حلوة ومرّة مرّة، معاك ديما','نصّ حبّتي ليك','تستاهلي العلبة الكلّ','ذوّبتي قلبي','سكّر نهاري','الأخيرة ديما متاعك'].forEach((t,i)=>{const b=document.createElement('button');b.textContent='🍫';b.setAttribute('aria-label','حبّة '+(i+1));b.style.cssText='margin:0;background:#7b5548;font-size:2rem';b.onclick=()=>{$('choc').textContent=t;b.textContent='♥';note(500+i*40)};$('box').append(b)});
+const a=['نتمنّى تنجحي في كلّ حاجة تحلمي بيها.','نتمنّى ما تنامي حتّى ليلة وقلبك موجوع.','نتمنّى صحّتك ديما لاباس، إنتِ وعايلتك.','نتمنّى نشوفو النجوم مع بعضنا.','نتمنّى تحبّي روحك قد ما نحبّك.','نتمنّى نكون سبب في ضحكتك، ما نكونش سبب في دمعتك.'];let j=0;$('wbtn').onclick=()=>{$('myw').textContent=a[j++%a.length];note(720);rain(12)};
+}
+</script>
+<script>
+{
+const i=$('since');
+const show=()=>{if(!i.value)return;const d=Math.floor((Date.now()-new Date(i.value+'T00:00'))/864e5);$('days').textContent=d<0?'هاذا تاريخ في المستقبل 😄':`${d} يوم وأنا نحبّك، والعدّاد مازال يمشي ♥`};
+try{i.value=localStorage.getItem('since')||''}catch(e){}
+show();i.onchange=()=>{try{localStorage.setItem('since',i.value)}catch(e){}show();rain(30)};
+}
+</script>
+<script>
+{
+const more={'توحّشت صوتك':'صوتك يا مريم كالمطر على أرضٍ عطشى.\nكلّميني، ولو بكلمة.','عندك امتحان':'توكّلي وركّزي، واللي تعبتي عليه ما يضيعش.\nومهما كانت النتيجة، قيمتك أكبر من رقم.','عيدك':'كلّ عام وأنتِ عيدي.\nنهار اللي جيتي للدنيا، الدنيا ولّت أحلى.','لمّا تكبري':'حتّى وقت يشيب الشعر، نحبّ نضحك معاك على نفس الحكايات.'};
+for(const k in more){const b=document.createElement('button');b.textContent=k;b.onclick=()=>{$('letter').textContent=more[k];note(523);rain(8)};$('moods').append(b)}
+let saved=[];try{saved=JSON.parse(localStorage.getItem('pics'))||[]}catch(e){}
+const add=src=>{const im=document.createElement('img');im.src=src;im.alt='تصويرتنا';im.style.cssText=`width:140px;height:170px;object-fit:cover;background:#f3efe9;padding:8px 8px 28px;transform:rotate(${R(10)-5}deg)`;$('album').append(im)};
+saved.forEach(add);
+$('pics').onchange=e=>{for(const f of e.target.files){const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,500/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.7);add(d);saved.push(d);try{localStorage.setItem('pics',JSON.stringify(saved))}catch(x){}rain(12)};im.src=u}};
+$('story').onclick=()=>{$('read').textContent='كان يا ما كان، شاعر يكتب كلّ ليلة قصيدة ويمزّقها، خاطر ما فيها حتّى واحدة تشبه اللي في قلبه.\n\nحتّى تعلّم البرمجة. قال: الورق يسكت، أمّا الكود يتحرّك ويغنّي ويمطر قلوب.\n\nسهر ليالي، وغلط ألف مرّة، وكي خدم الموقع فهم اللي القصيدة ما كانتش في الكلام.\n\nكانت في وجه اللي باش يقراها ويبتسم. واسمها مريم.'};
+$('book').onchange=async e=>{const f=e.target.files[0];if(f){$('read').textContent=await f.text();$('read').scrollTop=0}};
+const bag=[];['🍬','🍰','🍩','🍓','🍦','🍯','🧁','🍭','🧸','💍','💐','📚','🎀','🌙','🐈','🎈'].forEach(x=>{const b=document.createElement('button');b.textContent=x;b.style.cssText='background:var(--card);font-size:2rem;padding:4px 12px';b.onclick=()=>{bag.push(x);$('got').textContent='سلّة مريم: '+bag.slice(-30).join(' ');note(650);rain(6)};$('shop').append(b)});
+}
+</script>
+<script>
+{
+let t,end;
+const stop=()=>clearInterval(t);
+[['قمر',[330,392,440,392,330,294,262,294],1100],['مطر',[523,659,587,784,659,523,440,587],800],['بحر',[196,247,294,330,294,247,220,175],1600]].forEach(([name,f,ms])=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}stop();let i=0;end=Date.now()+36e5;const play=()=>{if(Date.now()>end)return stop();note(f[i%8],0,2.5);if(i%4==0)note(f[i%8]/2,0,4);i++};play();t=setInterval(play,ms)};$('lull').append(b)});
+$('hush').onclick=stop;
+let br,inh=false;
+const breathe=()=>{inh=!inh;$('air').style.transform=`scale(${inh?1:.6})`;$('airt').textContent=inh?'خذي نفس...':'خرّجيه بالعقل...'};
+const say=['سكوتي أو بعدي ما يعنيش اللي حبّي نقص.','كي نكون مشغول، نرجع لك.','إنتِ قويّة وحدك، ومعايا مش وحدك.','اعملي حاجة تحبّيها، واحكيلي عليها بعد.','وإذا الضيق كبير، كلّمي حدّ قريب منك توّا، ما تبقايش وحدك.'];let k=0;
+$('calm').onclick=()=>{$('safe').textContent=say[k++%say.length];if(!br){breathe();br=setInterval(breathe,4000)}};
+}
+</script>
+</body>
+</html>
